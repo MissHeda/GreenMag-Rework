@@ -45,7 +45,7 @@ rhsusf_100Rnd_762x51: 762x51: belt</English>
             <English>Highlight fitting ammunition</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalHighlight_Desc">
-            <English>In the &quot;All ammunition&quot; tab of ACE Arsenal,\nwhat fits one of your weapons, and\nuniversal ammunition, stands out in green.</English>
+            <English>In the &quot;All ammunition&quot; tab of ACE\nArsenal, what fits one of your weapons,\nand universal ammunition, stands out\nin green.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_BeltTimeFactor">
             <English>Belt time factor</English>
