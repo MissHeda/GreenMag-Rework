@@ -45,7 +45,7 @@ rhsusf_100Rnd_762x51: 762x51: belt</English>
             <English>Highlight fitting ammunition</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalHighlight_Desc">
-            <English>In ACE Arsenal's ammunition tab,\nwhat fits one of your weapons, and\nuniversal ammunition, stands out in green.</English>
+            <English>In the &quot;All ammunition&quot; tab of ACE Arsenal,\nwhat fits one of your weapons, and\nuniversal ammunition, stands out in green.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_BeltTimeFactor">
             <English>Belt time factor</English>
@@ -219,19 +219,19 @@ rhsusf_100Rnd_762x51: 762x51: belt</English>
             <English>Show belts</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalBelts_Desc">
-            <English>Belts are listed in the ammunition\ntab of ACE Arsenal.</English>
+            <English>Belts are listed in the ammunition\ntabs of ACE Arsenal.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalPacks">
             <English>Show packs</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalPacks_Desc">
-            <English>Packs are listed in the ammunition\ntab of ACE Arsenal.</English>
+            <English>Packs are listed in the ammunition\ntabs of ACE Arsenal.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalRounds">
             <English>Show single rounds</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_ArsenalRounds_Desc">
-            <English>Single rounds and stripper clips are\nlisted in the ammunition tab of\nACE Arsenal.</English>
+            <English>Single rounds and stripper clips are\nlisted in the ammunition tabs of\nACE Arsenal.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_UniversalAmmo">
             <English>Universal ammunition</English>
