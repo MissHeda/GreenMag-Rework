@@ -25,7 +25,7 @@ it, and does not load together with its compat patches. Requires CBA. ACE3 is op
 Most magazines work by themselves: GreenMag Rework reads the caliber from their class name, ammo and description.
 For the rest there are two ways without any code:
 
-- **Universal ammunition** fits every magazine, known or not. With ACE it is in the Ammunition tab of its Arsenal.
+- **Universal ammunition** fits every magazine, known or not. With ACE it is in the "All ammunition" tab of its Arsenal.
 - **The server setting "Ammo rules"** names a magazine's caliber: `vn_m16: 556x45, CUP_30Rnd_9x39: 9x39`. Part of the
   class name is enough. The caliber names are listed in `addons/items/cfg/calibers.hpp`.
 - **The magazine scan** writes that line for you: set a key for "Scan magazines of other mods" in the CBA controls
@@ -102,7 +102,7 @@ class CfgWeapons {
 
 That is all: your magazines with "plasma" in their name now load from Plasma Cells, round by round.
 
-**3. Your own items in GreenMag's Arsenal tab** (ammo cans, bandoliers, anything your mod turns into rounds or clips).
+**3. Your own items in GreenMag's Arsenal tabs** (ammo cans, bandoliers, anything your mod turns into rounds or clips).
 One line in the item's class, nothing to require: without GreenMag or ACE it is simply ignored.
 
 ```cpp
@@ -110,7 +110,7 @@ class CfgWeapons {
     class CBA_MiscItem;
     class my_bandolier_556: CBA_MiscItem {
         scope = 2;
-        gmr_arsenal = 1;   // listed in the Ammunition tab of ACE Arsenal instead of Misc
+        gmr_arsenal = 1;   // listed in the ammunition tabs of ACE Arsenal instead of Misc
     };
 };
 ```
@@ -128,7 +128,7 @@ All lines at a glance:
 | `gmr_family = "my_30Rnd_Mag";` | magazine | pairs it with its ball or tracer version when the names differ by more than a word |
 | `gmr_speedload = 0;` | magazine | no stripper clips with the speedloader |
 | `gmr_disabled = 1;` | magazine | GreenMag leaves it alone |
-| `gmr_arsenal = 1;` | item | shows it in GreenMag's Arsenal tab |
+| `gmr_arsenal = 1;` | item | shows it in GreenMag's Arsenal tabs |
 
 Built in already, each loading only with its mod: RHS (AFRF, USAF, GREF, SAF), 3CB Factions and BAF Weapons, BWMod,
 CUP Weapons, NIArms, MCC and ACE Crew-Served Weapons, and for the Second World War IFA3 AIO, Faces of War, Northern
