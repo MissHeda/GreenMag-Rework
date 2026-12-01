@@ -83,7 +83,9 @@ private _type = "basic";
 if (_caliber isNotEqualTo "") then {
     private _variants = (GVAR(calibers) select _caliberAt) select 2;
     private _ids = _variants apply {_x select 0};
-    private _names = (_sources select 0) + "|" + (_sources select 1);
+    // "_notracers" (RHS SmE belts) names a belt without tracers, so it must not read as "tracer". Only as a word of its
+    // own: "cannon_tracer" stays a tracer.
+    private _names = ((_sources select 0) + "|" + (_sources select 1)) regexReplace ["(^|[_|])no_?tracers?/g", "$1"];
     private _wanted = getText (_config >> "gmr_variant");
 
     if (_wanted isEqualTo "") then {
