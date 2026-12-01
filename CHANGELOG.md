@@ -15,6 +15,8 @@
 - Left alone (`gmr_disabled`): flamethrower fuel, the knife and katana "magazines", blanks, the fake and empty placeholder magazines of Northern Fronts' and IFA3 Liberation's scripted reloads, and Northern Fronts' boxes of 37 to 114 mm shells
 - Still universal: the guns of vehicles, aircraft and ships from 13 mm up (20 mm and larger autocannon, MG 131), which no soldier carries magazines of
 - Tools: `tools/generate_compat_ww2.py` writes the Second World War compat addons, reading the mods' configs with `tools/pbo_config.py`; the render tools take several names, separated by commas, as their filter
+- Added: ACE Arsenal has two ammunition tabs, as it has two for magazines: one for the ammunition the weapons the unit carries take (a single round as its icon), and below it the one for all ammunition; the "Fitting ammunition" view of the sort list is that first tab now
+- Fixed: the ammunition tabs of ACE Arsenal were only put in place, filtered and given their views once a mission had started, so not in the editor's arsenal; they are now set up before
 
 ## 1.3.3
 
