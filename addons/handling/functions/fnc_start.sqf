@@ -3,14 +3,16 @@
  * Author: Miss Heda
  * Sets up loading or unloading and shows it (fnc_uiCreate). With "Hold to load" it waits for the key to be held, and leaves
  * on its own if nobody does; otherwise, and in the minigame, it starts at once. One clock runs it all (fnc_tick). Nothing in
- * the inventory changes before the end (fnc_finish).
+ * the inventory changes before the end (fnc_finish), except a sealed pack the menus open when it is all there is to
+ * refill from (fnc_ammoSource).
  *
  * Arguments:
  * 0: Unit <OBJECT>
  * 1: "fill", "unload", "unloadBelt" or "refillBelt" (loose rounds and clips of its kind onto a belt item) <STRING>
  * 2: Magazine class, or the belt item for "unloadBelt" and "refillBelt" <STRING>
  * 3: The rounds of each magazine, in the order to work through them <ARRAY>
- * 4: Ammunition to refill from, a round class or belt type; "" chooses by the caliber (optional, default: "") <STRING>
+ * 4: Ammunition to refill from, a round class or belt type; "" chooses by the caliber (fnc_ammoSource)
+ *    (optional, default: "") <STRING>
  * 5: Where the rounds come from: "loose" (rounds dragged onto the magazine), "clips" (a clip or carton of clips dragged
  *    onto it) or "auto" (the menus: whole clips when the speedloader takes them, else loose rounds and then clips)
  *    (optional, default: "auto") <STRING>
@@ -96,14 +98,41 @@ if (_kind == "unloadBelt") then {
     _speedload = _facts select MAG_SPEEDLOAD;
     _source = [_facts select MAG_ROUND, _facts select MAG_BELT_TYPE] select _belt;
 
-    // A magazine of no known caliber unloads into universal ammunition.
+    // Why the menus found nothing to refill from; it only counts when the magazines would otherwise take what is left.
+    private _noSource = "";
+
+    if (_kind == "fill" && {_ammunition isEqualTo ""}) then {
+        private _choice = [_unit, _class, _amounts] call FUNC(ammoSource);
+
+        // Only a sealed pack or a carton of clips of it: opened right away unless packs must be opened by hand
+        // (setting). The rounds that find no room land on the ground, which fnc_unpack says. Free refills need none.
+        if ((_choice select 0) isEqualTo "" && {(_choice select 1) isNotEqualTo ""} && {!EGVAR(main,freeRefill)}) then {
+            if (EGVAR(main,packsMustOpen)) exitWith {
+                _choice set [2, LLSTRING(Hint_OpenPack)];
+            };
+
+            [_unit, _choice select 1, true] call FUNC(unpack);
+            _choice = [_unit, _class, _amounts] call FUNC(ammoSource);
+
+            if ((_choice select 0) isEqualTo "") then {
+                _choice set [2, LLSTRING(Hint_Ground)];
+            };
+        };
+
+        _ammunition = _choice select 0;
+        _noSource = _choice select 2;
+    };
+
+    if (_ammunition isNotEqualTo "" && {_kind == "fill"}) then {
+        _source = _ammunition;
+    };
+
+    // A magazine of no known caliber unloads into universal ammunition, and refills from it.
     if (_source isEqualTo "") then {
         _source = [UNIVERSAL_ROUND, UNIVERSAL_BELT] select _belt;
     };
 
     if (_kind == "fill") then {
-        _source = [_ammunition, [_unit, _class] call FUNC(ammoSource)] select (_ammunition isEqualTo "");
-
         // What does not take this ammunition stays out, and says why if that leaves nothing.
         if (!EGVAR(main,freeRefill)) then {
             _amounts = _amounts select {
@@ -121,7 +150,7 @@ if (_kind == "unloadBelt") then {
             };
 
             if (_amounts isNotEqualTo []) then {
-                _refused = "";
+                _refused = _noSource;
             };
         };
 
