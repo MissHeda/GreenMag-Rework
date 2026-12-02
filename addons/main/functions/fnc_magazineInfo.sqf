@@ -83,7 +83,8 @@ _caliber = if (_caliberAt < 0) then {""} else {(GVAR(calibers) select _caliberAt
 
 (call FUNC(ammoSettings)) params ["", "_ammoStates", "_ammoAlso"];
 
-// Turned off by the server: as a magazine of no known caliber. Whether it is a belt is still told by its real caliber.
+// Turned off by the server: as a magazine of no known caliber. Whether it is a belt is still told by its real caliber,
+// and whether that caliber has belts at all (below).
 private _named = _caliber;
 private _disabled = "";
 
@@ -151,18 +152,24 @@ private _belt = switch (true) do {
     };
 };
 
-// Only a caliber with belts can be refilled from them; a magazine of another one takes loose rounds.
+// Only a caliber with belts can be refilled from them; a magazine of another one takes loose rounds. Its real caliber
+// tells, also when the server turned it off: such a belt then takes universal belts, or the belts of a caliber it takes
+// as well.
 private _beltType = "";
 
-if (_belt && {_caliber isNotEqualTo ""}) then {
+if (_belt && {_named isNotEqualTo ""}) then {
     {
-        if (isClass (configFile >> "CfgWeapons" >> format ["gmr_belt_%1_%2_1", _caliber, _x])) exitWith {
-            _beltType = format ["gmr_belt_%1_%2_", _caliber, _x];
+        if (isClass (configFile >> "CfgWeapons" >> format ["gmr_belt_%1_%2_1", _named, _x])) exitWith {
+            _beltType = format ["gmr_belt_%1_%2_", _named, _x];
         };
     } forEach [_variant, "basic"];
 
     if (_beltType isEqualTo "") then {
         _belt = false;
+    };
+
+    if (_disabled isNotEqualTo "") then {
+        _beltType = "";
     };
 };
 

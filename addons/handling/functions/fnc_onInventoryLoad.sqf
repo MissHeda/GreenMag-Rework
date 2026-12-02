@@ -21,6 +21,7 @@ params [["_display", displayNull, [displayNull]]];
 uiNamespace setVariable [QGVAR(dragDisplay), _display];
 GVAR(dragStart) = [];
 GVAR(dragDown) = false;
+GVAR(dragSelected) = [];
 
 if (GVAR(dragWatch) < 0) then {
     GVAR(dragWatch) = [FUNC(watchDrag), 0] call CBA_fnc_addPerFrameHandler;

@@ -36,7 +36,8 @@
 #define DRAG_ROW_MOVE 0.5
 
 // A press the position puts this many rows past the last one was on the empty space below the rows, where the list
-// keeps whatever row was selected before (fnc_watchDrag). Some room for rows drawn taller than the position assumes.
+// keeps whatever row was selected before (fnc_watchDrag). Some room for rows drawn taller than the position assumes,
+// but only when the press selected a row: an older selection is never dragged from past the end.
 #define DRAG_PAST_END 2
 
 // The display while loading (fnc_uiCreate): place and size in screen units, its colours, and the most segments in its strip.

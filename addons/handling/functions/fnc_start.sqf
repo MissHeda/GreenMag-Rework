@@ -129,9 +129,33 @@ if (_kind == "unloadBelt") then {
         _source = _ammunition;
     };
 
-    // A magazine of no known caliber unloads into universal ammunition, and refills from it.
-    if (_source isEqualTo "") then {
+    // A magazine of no known caliber (or of one the server turned off) unloads into universal ammunition, and refills
+    // from it. With universal ammunition off, the first caliber it takes as well ("also fits") stands in, so that what
+    // comes out goes back in. One of a caliber turned off with nothing to stand in cannot be unloaded then.
+    private _fallback = _source isEqualTo "";
+
+    if (_fallback) then {
         _source = [UNIVERSAL_ROUND, UNIVERSAL_BELT] select _belt;
+
+        if (!EGVAR(main,universalAmmo) && {(_facts select MAG_ACCEPTS) isNotEqualTo []}) then {
+            private _also = "";
+
+            {
+                private _candidate = format [["gmr_round_%1_basic", "gmr_belt_%1_basic_"] select _belt, _x];
+
+                if (isClass (configFile >> "CfgWeapons" >> ([_candidate, _candidate + "1"] select _belt))) exitWith {
+                    _also = _candidate;
+                };
+            } forEach (_facts select MAG_ACCEPTS);
+
+            if (_also isNotEqualTo "") then {
+                _source = _also;
+            } else {
+                if (_kind == "unload" && {(_facts select MAG_DISABLED) isNotEqualTo ""}) then {
+                    _refused = LLSTRING(Hint_AmmoDisabled);
+                };
+            };
+        };
     };
 
     if (_kind == "fill") then {
@@ -151,7 +175,8 @@ if (_kind == "unloadBelt") then {
                 _target isNotEqualTo ""
             };
 
-            if (_amounts isNotEqualTo []) then {
+            // Nothing carried to refill from: that is the reason, not what the stand-in above would say.
+            if (_amounts isNotEqualTo [] || {_fallback && {_noSource isNotEqualTo ""}}) then {
                 _refused = _noSource;
             };
         };
