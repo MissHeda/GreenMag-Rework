@@ -2,7 +2,7 @@
 /*
  * Author: Miss Heda
  * Declares magazines of other mods as belts, for those their name and size do not give away. Local: call it on every
- * machine, or give the magazine gmr_belt = 1 in its config instead.
+ * machine, or give the magazine gmr_belt = 1 in its config instead. ACE Arsenal then counts its calibers in use again.
  *
  * Arguments:
  * 0: Magazine classes <ARRAY>
