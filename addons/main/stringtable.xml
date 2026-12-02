@@ -23,7 +23,7 @@
             <English>Auto</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_Ammo_Desc">
-            <English>Auto: can be loaded. ACE Arsenal lists it\nonly if a magazine of the loaded mods\ntakes it. In the mode "Only calibers\nset to On", Auto counts as Off.\n\nOn: can be loaded, always listed.\n\nOff: cannot be loaded and is not listed.\nIts magazines count as of no known\ncaliber: they load and unload universal\nammunition, or are left alone while\nuniversal ammunition is off too.</English>
+            <English>Auto: can be loaded. ACE Arsenal lists it\nonly if a magazine of the loaded mods\ntakes it. In the mode "Only calibers\nset to On", Auto counts as Off.\n\nOn: can be loaded, always listed.\n\nOff: cannot be loaded and is not listed.\nIts magazines count as of no known\ncaliber: they load and unload universal\nammunition and what "also fits" them.\nWith universal ammunition off and\nnothing in "also fits", they are left\nalone.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_Ammo_Off">
             <English>Off</English>
