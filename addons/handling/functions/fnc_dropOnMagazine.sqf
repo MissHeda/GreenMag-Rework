@@ -49,8 +49,19 @@ private _facts = [_item] call EFUNC(main,itemInfo);
 private _capacity = _magazine select MAG_CAPACITY;
 
 private _isBelt = (_facts select ITEM_KIND) == "belt";
+private _itemCaliber = _facts select ITEM_CALIBER;
+
+// Ammunition the server turned off loads nowhere, whatever it was dropped on.
+if (([_itemCaliber] call EFUNC(main,ammoState)) == AMMO_OFF) exitWith {
+    hintSilent ([LLSTRING(Hint_AmmoDisabled), LLSTRING(Hint_UniversalOff)] select (_itemCaliber == "universal"));
+    PLAY_SOUND(denied);
+    false
+};
+
+// Its own caliber, universal ammunition, or a caliber the server lets it take as well.
 private _fits = (_magazine select MAG_OK)
-    && {(_facts select ITEM_CALIBER) in [_magazine select MAG_CALIBER, ["", "universal"] select EGVAR(main,universalAmmo)]}
+    && {_itemCaliber isNotEqualTo ""}
+    && {_itemCaliber in ([_magazine select MAG_CALIBER, "universal"] + (_magazine select MAG_ACCEPTS))}
     && {_isBelt isEqualTo (_magazine select MAG_BELT)};
 
 if (!_fits) exitWith {

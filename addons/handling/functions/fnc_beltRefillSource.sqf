@@ -3,7 +3,8 @@
  * Author: Miss Heda
  * What a belt item can be refilled with: rounds of its own kind, or universal rounds while universal ammunition is on.
  * With a dragged item that one decides (loose rounds and packs load loose, clips and cartons of clips load clips); without
- * one (menus) the belt's own rounds come first, universal ones only when there are none of its own.
+ * one (menus) the belt's own rounds come first, universal ones only when there are none of its own. Ammunition the server
+ * turned off (GreenMag Rework - Ammunition) loads into no belt, nor into a belt of it.
  *
  * Arguments:
  * 0: Unit <OBJECT>
@@ -25,6 +26,17 @@ private _facts = [_belt] call EFUNC(main,itemInfo);
 
 if ((_facts select ITEM_KIND) != "belt") exitWith {["", "mixed", LLSTRING(Hint_WrongAmmo)]};
 if ((_facts select ITEM_ROUNDS) >= BELT_MAX) exitWith {["", "mixed", LLSTRING(Hint_BeltFull)]};
+
+// Why ammunition of a caliber the server turned off does not load.
+private _fnc_off = {
+    params ["_caliber"];
+
+    [LLSTRING(Hint_AmmoDisabled), LLSTRING(Hint_UniversalOff)] select (_caliber == "universal")
+};
+
+private _caliber = _facts select ITEM_CALIBER;
+
+if (([_caliber] call EFUNC(main,ammoState)) == AMMO_OFF) exitWith {["", "mixed", [_caliber] call _fnc_off]};
 
 private _own = _facts select ITEM_ROUND;
 private _allowed = [_own];
@@ -50,6 +62,9 @@ if (_item isNotEqualTo "") exitWith {
         _from = "clips";
     };
 
+    private _roundCaliber = ([_round] call EFUNC(main,itemInfo)) select ITEM_CALIBER;
+
+    if (([_roundCaliber] call EFUNC(main,ammoState)) == AMMO_OFF) exitWith {["", "mixed", [_roundCaliber] call _fnc_off]};
     if !(_round in _allowed) exitWith {["", "mixed", LLSTRING(Hint_WrongAmmo)]};
 
     [_round, _from, ""]

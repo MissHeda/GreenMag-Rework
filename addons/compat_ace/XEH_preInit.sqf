@@ -10,6 +10,16 @@ GVAR(viewsBusy) = false;
 
 // Whether the calibers the loaded mods use are being counted or have been (fnc_countCalibers).
 GVAR(countingCalibers) = false;
+GVAR(countChange) = 0;
+
+// Which ammunition loads changed (here or by the server mid-mission): the count starts over on its next call, the
+// arsenal's next opening at the latest. A count still running is thrown away. CBA raises this for each of those settings
+// as the mission starts, so it only resets.
+[QEGVAR(main,ammoChanged), {
+    GVAR(countChange) = GVAR(countChange) + 1;
+    GVAR(countingCalibers) = false;
+    GVAR(usedCalibers) = nil;
+}] call CBA_fnc_addEventHandler;
 
 // Tabs of their own in ACE Arsenal, which takes these items out of its Misc list. Other mods' items join them with
 // gmr_arsenal = 1 in their config (ammo cans, bandoliers and the like); ACE keeps only those that are misc items.
@@ -43,6 +53,12 @@ GVAR(arsenalSlot) = [
 // The arsenal's tabs are put in place and its lists filtered as ACE fills them. Set up here and not once the mission
 // has started, so it also holds in the editor's arsenal, where none runs.
 if (hasInterface) then {
+    // Counted ahead of the arsenal's first opening, once the settings have their values. In the editor, where no mission
+    // starts, that opening sets it off (fnc_arsenalFilter).
+    ["CBA_settingsInitialized", {
+        call FUNC(countCalibers);
+    }] call CBA_fnc_addEventHandler;
+
     // ACE builds its side buttons as this event goes out, so they are moved a frame later.
     ["ace_arsenal_rightPanelContainer", {
         [FUNC(arrangeArsenal), _this] call FUNC(nextFrame);

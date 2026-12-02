@@ -16,6 +16,8 @@
 // The settings' categories in CBA's Addon Options.
 #define CBA_SETTINGS_SERVER "GreenMag Rework - Server"
 #define CBA_SETTINGS_CLIENT "GreenMag Rework - Client"
+// One setting per caliber, in a category of its own: localized, like the calibers' names in it.
+#define CBA_SETTINGS_AMMO LELSTRING(main,Category_Ammo)
 
 // Raised on the local machine after this mod changed a unit's magazines, so the reload guard's picture stays right.
 #define EVENT_CHANGED "gmr_main_changed"
@@ -42,6 +44,13 @@
 #define MAG_NAME 8
 #define MAG_PICTURE 9
 #define MAG_TYPE 10
+#define MAG_ACCEPTS 11
+#define MAG_DISABLED 12
+
+// What the server allows of a caliber (gmr_main_fnc_ammoState): shown only while a magazine takes it, always, or not at all.
+#define AMMO_AUTO 0
+#define AMMO_ON 1
+#define AMMO_OFF 2
 
 // The fields of our items' facts (gmr_main_fnc_itemInfo).
 #define ITEM_KIND 0

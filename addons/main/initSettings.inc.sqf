@@ -74,7 +74,7 @@ private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
 
 [
     QGVAR(universalAmmo), "CHECKBOX", [LLSTRING(Setting_UniversalAmmo), LLSTRING(Setting_UniversalAmmo_Desc)],
-    [CBA_SETTINGS_SERVER, _rules], true, 1
+    [CBA_SETTINGS_SERVER, _rules], true, 1, {call FUNC(ammoChanged)}
 ] call CBA_fnc_addSetting;
 
 // Lists
@@ -178,11 +178,6 @@ private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
 
 [
     QGVAR(arsenalPacks), "CHECKBOX", [LLSTRING(Setting_ArsenalPacks), LLSTRING(Setting_ArsenalPacks_Desc)],
-    [CBA_SETTINGS_SERVER, _arsenal], true, 1
-] call CBA_fnc_addSetting;
-
-[
-    QGVAR(arsenalUsedCalibers), "CHECKBOX", [LLSTRING(Setting_ArsenalUsedCalibers), LLSTRING(Setting_ArsenalUsedCalibers_Desc)],
     [CBA_SETTINGS_SERVER, _arsenal], true, 1
 ] call CBA_fnc_addSetting;
 

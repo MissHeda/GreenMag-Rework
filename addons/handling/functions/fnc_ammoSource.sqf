@@ -5,7 +5,8 @@
  * alike. Its own kind of round if the unit has any, else whichever kind of the same caliber it has most of that the
  * magazines take (fnc_loadRule). Universal ammunition (setting) when there is none of the caliber, or when it holds more
  * than the caliber does while that is too little to fill the magazines. For a belt magazine, the same among the belts.
- * When nothing loadable is carried but a sealed pack or a carton of clips of it is, that pack is named.
+ * When nothing loadable is carried but a sealed pack or a carton of clips of it is, that pack is named. Calibers the
+ * server lets the magazine take as well ("also fits") count as its own; ammunition it turned off counts as none.
  *
  * Arguments:
  * 0: Unit <OBJECT>
@@ -28,6 +29,11 @@ params [["_unit", objNull, [objNull]], ["_class", "", [""]], ["_amounts", [], [[
 private _magazine = [_class] call EFUNC(main,magazineInfo);
 private _belt = _magazine select MAG_BELT;
 private _caliber = _magazine select MAG_CALIBER;
+// Its own caliber and those it takes as well; none of them is turned off (fnc_magazineInfo).
+private _calibers = ([_caliber] + (_magazine select MAG_ACCEPTS)) select {_x isNotEqualTo ""};
+// Its own caliber when the server turned it off, to say so when that is all the unit carries.
+private _disabled = _magazine select MAG_DISABLED;
+private _disabledCarried = false;
 private _capacity = _magazine select MAG_CAPACITY;
 private _own = [_magazine select MAG_ROUND, _magazine select MAG_BELT_TYPE] select _belt;
 private _universal = [UNIVERSAL_ROUND, UNIVERSAL_BELT] select _belt;
@@ -57,6 +63,10 @@ private _fnc_usable = {
         _universalCarried = true;
     };
 
+    if (_disabled isNotEqualTo "" && {_itemCaliber == _disabled}) then {
+        _disabledCarried = true;
+    };
+
     // Rounds on stripper clips count as their kind of round, universal ones as universal ammunition.
     if (!_belt && {_kind == "clip"}) then {
         private _key = _facts select ITEM_ROUND;
@@ -65,7 +75,7 @@ private _fnc_usable = {
         if (_key == _universal) then {
             _universalRounds = _universalRounds + _rounds;
         } else {
-            if (_itemCaliber == _caliber) then {
+            if (_itemCaliber in _calibers) then {
                 _found set [_key, (_found getOrDefault [_key, 0]) + _rounds];
             };
         };
@@ -78,7 +88,7 @@ private _fnc_usable = {
         if (_key == _universal) then {
             _universalRounds = _universalRounds + _rounds;
         } else {
-            if (_itemCaliber == _caliber) then {
+            if (_itemCaliber in _calibers) then {
                 _found set [_key, (_found getOrDefault [_key, 0]) + _rounds];
             };
         };
@@ -96,7 +106,7 @@ private _fnc_usable = {
 
         if (
             (_round == _universal && {_universalOn})
-            || {_itemCaliber == _caliber && {_round != _universal} && {[_round] call _fnc_usable}}
+            || {_itemCaliber in _calibers && {_round != _universal} && {[_round] call _fnc_usable}}
         ) then {
             if (_pack isEqualTo "" || {_round == _own}) then {
                 _pack = _x;
@@ -144,4 +154,10 @@ if (_best isNotEqualTo "") exitWith {[_best, "", ""]};
 
 if (_pack isNotEqualTo "") exitWith {["", _pack, ""]};
 
-["", "", [LLSTRING(Hint_NoAmmo), LLSTRING(Hint_UniversalOff)] select (_universalCarried && {!_universalOn})]
+private _why = switch (true) do {
+    case (_disabledCarried): {LLSTRING(Hint_AmmoDisabled)};
+    case (_universalCarried && {!_universalOn}): {LLSTRING(Hint_UniversalOff)};
+    default {LLSTRING(Hint_NoAmmo)};
+};
+
+["", "", _why]

@@ -32,7 +32,11 @@ private _bullets = [];
         && {private _key = toLowerANSI _class; (GVAR(excludedList) findIf {_x in _key}) < 0}
         && {(toLowerANSI getText (_ammoConfig >> "simulation")) in ["shotbullet", "shotspread"]}
     ) then {
-        _bullets pushBack [_class, toLowerANSI getText (_x >> "ammo"), (_class call FUNC(magazineInfo)) select MAG_CALIBER];
+        // A caliber the server turned off still counts as the magazine's: it is known, only not loaded.
+        private _facts = [_class] call FUNC(magazineInfo);
+        private _caliber = [_facts select MAG_CALIBER, _facts select MAG_DISABLED] select ((_facts select MAG_DISABLED) isNotEqualTo "");
+
+        _bullets pushBack [_class, toLowerANSI getText (_x >> "ammo"), _caliber];
     };
 } forEach ("true" configClasses (configFile >> "CfgMagazines"));
 

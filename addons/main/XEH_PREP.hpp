@@ -1,3 +1,6 @@
+PREP(ammoChanged);
+PREP(ammoSettings);
+PREP(ammoState);
 PREP(beltItems);
 PREP(dropOnGround);
 PREP(giveBelt);
