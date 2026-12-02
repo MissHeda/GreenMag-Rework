@@ -42,8 +42,3 @@
     };
 }] call CBA_fnc_addEventHandler;
 
-if (!hasInterface) exitWith {};
-
-// Counted ahead of the arsenal's first opening. In the editor, where no mission starts, that opening sets it off
-// (fnc_arsenalFilter).
-call FUNC(countCalibers);

@@ -2,7 +2,8 @@
 /*
  * Author: Miss Heda
  * Which ammunition the arsenal's unit can load into its weapons' magazines: calibers of loose rounds (rounds and
- * packs) and calibers of belts, universal ammunition with them while it is on.
+ * packs) and calibers of belts, universal ammunition with them while it is on, and the calibers the server lets those
+ * magazines take as well ("also fits").
  *
  * Arguments:
  * None
@@ -29,6 +30,11 @@ private _belts = createHashMap;
                 private _fits = [_loose, _belts] select (_facts select MAG_BELT);
 
                 _fits set [_facts select MAG_CALIBER, true];
+
+                {
+                    _fits set [_x, true];
+                } forEach (_facts select MAG_ACCEPTS);
+
                 _fits set ["universal", EGVAR(main,universalAmmo)];
             };
         } forEach (compatibleMagazines _x);

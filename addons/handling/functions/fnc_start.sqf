@@ -2,18 +2,22 @@
 /*
  * Author: Miss Heda
  * Sets up loading or unloading and shows it (fnc_uiCreate). With "Hold to load" it waits for the key to be held, and leaves
- * on its own if nobody does; otherwise, and in the minigame, it starts at once. One clock runs it all (fnc_tick). Nothing in
- * the inventory changes before the end (fnc_finish).
+ * on its own if nobody does; otherwise, in the minigame and after a drag-and-drop, it starts at once. One clock runs it all (fnc_tick). Nothing in
+ * the inventory changes before the end (fnc_finish), except a sealed pack the menus open when it is all there is to
+ * refill from (fnc_ammoSource).
  *
  * Arguments:
  * 0: Unit <OBJECT>
  * 1: "fill", "unload", "unloadBelt" or "refillBelt" (loose rounds and clips of its kind onto a belt item) <STRING>
  * 2: Magazine class, or the belt item for "unloadBelt" and "refillBelt" <STRING>
  * 3: The rounds of each magazine, in the order to work through them <ARRAY>
- * 4: Ammunition to refill from, a round class or belt type; "" chooses by the caliber (optional, default: "") <STRING>
+ * 4: Ammunition to refill from, a round class or belt type; "" chooses by the caliber (fnc_ammoSource)
+ *    (optional, default: "") <STRING>
  * 5: Where the rounds come from: "loose" (rounds dragged onto the magazine), "clips" (a clip or carton of clips dragged
  *    onto it) or "auto" (the menus: whole clips when the speedloader takes them, else loose rounds and then clips)
  *    (optional, default: "auto") <STRING>
+ * 6: Started by dropping ammunition in the inventory: runs at once, "Hold to load" is for the menus
+ *    (optional, default: false) <BOOL>
  *
  * Return Value:
  * Whether it started <BOOL>
@@ -26,7 +30,7 @@
 
 params [
     ["_unit", objNull, [objNull]], ["_kind", "fill", [""]], ["_class", "", [""]], ["_amounts", [], [[]]], ["_ammunition", "", [""]],
-    ["_from", "auto", [""]]
+    ["_from", "auto", [""]], ["_dropped", false, [false]]
 ];
 
 if (!EGVAR(main,enabled) || {!alive _unit}) exitWith {false};
@@ -96,14 +100,65 @@ if (_kind == "unloadBelt") then {
     _speedload = _facts select MAG_SPEEDLOAD;
     _source = [_facts select MAG_ROUND, _facts select MAG_BELT_TYPE] select _belt;
 
-    // A magazine of no known caliber unloads into universal ammunition.
-    if (_source isEqualTo "") then {
+    // Why the menus found nothing to refill from; it only counts when the magazines would otherwise take what is left.
+    private _noSource = "";
+
+    if (_kind == "fill" && {_ammunition isEqualTo ""}) then {
+        private _choice = [_unit, _class, _amounts] call FUNC(ammoSource);
+
+        // Only a sealed pack or a carton of clips of it: opened right away unless packs must be opened by hand
+        // (setting). The rounds that find no room land on the ground, which fnc_unpack says. Free refills need none.
+        if ((_choice select 0) isEqualTo "" && {(_choice select 1) isNotEqualTo ""} && {!EGVAR(main,freeRefill)}) then {
+            if (EGVAR(main,packsMustOpen)) exitWith {
+                _choice set [2, LLSTRING(Hint_OpenPack)];
+            };
+
+            [_unit, _choice select 1, true] call FUNC(unpack);
+            _choice = [_unit, _class, _amounts] call FUNC(ammoSource);
+
+            if ((_choice select 0) isEqualTo "") then {
+                _choice set [2, LLSTRING(Hint_Ground)];
+            };
+        };
+
+        _ammunition = _choice select 0;
+        _noSource = _choice select 2;
+    };
+
+    if (_ammunition isNotEqualTo "" && {_kind == "fill"}) then {
+        _source = _ammunition;
+    };
+
+    // A magazine of no known caliber (or of one the server turned off) unloads into universal ammunition, and refills
+    // from it. With universal ammunition off, the first caliber it takes as well ("also fits") stands in, so that what
+    // comes out goes back in. One of a caliber turned off with nothing to stand in cannot be unloaded then.
+    private _fallback = _source isEqualTo "";
+
+    if (_fallback) then {
         _source = [UNIVERSAL_ROUND, UNIVERSAL_BELT] select _belt;
+
+        if (!EGVAR(main,universalAmmo) && {(_facts select MAG_ACCEPTS) isNotEqualTo []}) then {
+            private _also = "";
+
+            {
+                private _candidate = format [["gmr_round_%1_basic", "gmr_belt_%1_basic_"] select _belt, _x];
+
+                if (isClass (configFile >> "CfgWeapons" >> ([_candidate, _candidate + "1"] select _belt))) exitWith {
+                    _also = _candidate;
+                };
+            } forEach (_facts select MAG_ACCEPTS);
+
+            if (_also isNotEqualTo "") then {
+                _source = _also;
+            } else {
+                if (_kind == "unload" && {(_facts select MAG_DISABLED) isNotEqualTo ""}) then {
+                    _refused = LLSTRING(Hint_AmmoDisabled);
+                };
+            };
+        };
     };
 
     if (_kind == "fill") then {
-        _source = [_ammunition, [_unit, _class] call FUNC(ammoSource)] select (_ammunition isEqualTo "");
-
         // What does not take this ammunition stays out, and says why if that leaves nothing.
         if (!EGVAR(main,freeRefill)) then {
             _amounts = _amounts select {
@@ -120,8 +175,9 @@ if (_kind == "unloadBelt") then {
                 _target isNotEqualTo ""
             };
 
-            if (_amounts isNotEqualTo []) then {
-                _refused = "";
+            // Nothing carried to refill from: that is the reason, not what the stand-in above would say.
+            if (_amounts isNotEqualTo [] || {_fallback && {_noSource isNotEqualTo ""}}) then {
+                _refused = _noSource;
             };
         };
 
@@ -300,7 +356,7 @@ GVAR(op) = createHashMapFromArray [
     ["seen", CBA_missionTime],
     ["started", -1],
     ["last", CBA_missionTime],
-    ["hold", EGVAR(main,holdToLoad) && {!_game}],
+    ["hold", EGVAR(main,holdToLoad) && {!_game} && {!_dropped}],
     ["pressed", false],
     ["game", _game],
     ["mustHit", EGVAR(main,gameMustHit)],

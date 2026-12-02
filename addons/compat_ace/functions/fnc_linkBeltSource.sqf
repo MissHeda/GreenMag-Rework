@@ -1,8 +1,9 @@
 #include "..\script_component.hpp"
 /*
  * Author: Miss Heda
- * Which loose belts a unit can link into the machine gun a unit is firing: its own kind, else universal. An empty or full
- * gun takes none, as with ACE's own linking of a box.
+ * Which loose belts a unit can link into the machine gun a unit is firing: its own kind, else belts of a caliber the server
+ * lets its magazine take as well ("also fits"), else universal. An empty or full gun takes none, as with ACE's own
+ * linking of a box. A magazine of a caliber the server turned off has no own kind.
  *
  * Arguments:
  * 0: Unit linking <OBJECT>
@@ -34,6 +35,28 @@ private _missing = (_facts select MAG_CAPACITY) - _ammo;
 
 if (_ammo == 0 || {_missing <= 0}) exitWith {[]};
 
+// Its own kind, the kinds of the calibers it takes as well, then universal while that is on.
+private _types = [_facts select MAG_BELT_TYPE];
+
+{
+    private _caliber = _x;
+    private _at = EGVAR(main,calibers) findIf {(_x select 0) == _caliber};
+
+    if (_at >= 0) then {
+        {
+            private _type = format ["gmr_belt_%1_%2_", _caliber, _x select 0];
+
+            if (isClass (configFile >> "CfgWeapons" >> _type + "1")) then {
+                _types pushBack _type;
+            };
+        } forEach ((EGVAR(main,calibers) select _at) select 2);
+    };
+} forEach (_facts select MAG_ACCEPTS);
+
+if (EGVAR(main,universalAmmo)) then {
+    _types pushBack UNIVERSAL_BELT;
+};
+
 private _source = [];
 
 {
@@ -46,6 +69,6 @@ private _source = [];
     if (_rounds > 0) exitWith {
         _source = [_x, _rounds, _missing];
     };
-} forEach ([_facts select MAG_BELT_TYPE] + ([[], [UNIVERSAL_BELT]] select EGVAR(main,universalAmmo)));
+} forEach (_types select {_x isNotEqualTo ""});
 
 _source

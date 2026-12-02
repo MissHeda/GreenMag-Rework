@@ -4,7 +4,9 @@
  * Whether a magazine takes this ammunition. Its own kind of round always fits. Another kind only goes into a completely
  * empty magazine, which then becomes that kind's version of the magazine: tracers turn an empty magazine of ball into
  * one of tracers. With a round still inside, only the right kind goes in. The simple system has only one kind of round
- * per caliber, its basic rounds fit any magazine of the caliber. Universal ammunition fits everything.
+ * per caliber, its basic rounds fit any magazine of the caliber. Universal ammunition fits everything, and ammunition of
+ * another caliber the server lets the magazine take ("also fits") fits as it is, like universal. Ammunition the server
+ * turned off (universal ammunition included) loads nowhere.
  *
  * Arguments:
  * 0: Magazine class <STRING>
@@ -22,13 +24,25 @@
 
 params [["_class", "", [""]], ["_rounds", 0, [0]], ["_ammunition", "", [""]]];
 
-if (_ammunition in [UNIVERSAL_ROUND, UNIVERSAL_BELT] && {!EGVAR(main,universalAmmo)}) exitWith {["", LLSTRING(Hint_UniversalOff)]};
+if (_ammunition isEqualTo "") exitWith {[_class, ""]};
 
-if (_ammunition in ["", UNIVERSAL_ROUND, UNIVERSAL_BELT]) exitWith {[_class, ""]};
-
-private _type = ([_class] call EFUNC(main,magazineInfo)) select MAG_TYPE;
+// A belt type names its belts up to the length.
 private _item = [_ammunition, _ammunition + "1"] select (_ammunition select [count _ammunition - 1] == "_");
-private _variant = ([_item] call EFUNC(main,itemInfo)) select ITEM_VARIANT;
+private _facts = [_item] call EFUNC(main,itemInfo);
+private _caliber = _facts select ITEM_CALIBER;
+
+if (([_caliber] call EFUNC(main,ammoState)) == AMMO_OFF) exitWith {
+    ["", [LLSTRING(Hint_AmmoDisabled), LLSTRING(Hint_UniversalOff)] select (_caliber == "universal")]
+};
+
+if (_ammunition in [UNIVERSAL_ROUND, UNIVERSAL_BELT]) exitWith {[_class, ""]};
+
+private _magazine = [_class] call EFUNC(main,magazineInfo);
+
+if (_caliber != (_magazine select MAG_CALIBER) && {_caliber in (_magazine select MAG_ACCEPTS)}) exitWith {[_class, ""]};
+
+private _type = _magazine select MAG_TYPE;
+private _variant = _facts select ITEM_VARIANT;
 
 if (_variant == _type || {_variant == "basic" && {!EGVAR(main,advancedAmmo)}}) exitWith {[_class, ""]};
 

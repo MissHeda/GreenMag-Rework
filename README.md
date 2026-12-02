@@ -32,6 +32,11 @@ For the rest there are two ways without any code:
   (GreenMag Rework), or run `call gmr_main_fnc_scanMagazines` in the debug console. It lists every magazine with no
   caliber, suggests one where possible and, in singleplayer or as host, copies the line to the clipboard. Fill in the
   ones marked `?` and paste it into the server setting.
+- **The server settings "GreenMag Rework - Ammunition"** decide per caliber whether it loads and shows in ACE Arsenal
+  (Auto, On or Off), and which other magazines take it as well ("also fits": weapon class names or parts of magazine
+  class names, `arifle_AK12_F, CUP_30Rnd_545x39`). "Ammunition in use" set to "Only calibers set to On" turns every
+  other caliber off. The BIS Arsenal and Zeus list items by their config alone, so settings cannot hide any
+  there: without ACE every round, pack and clip of every caliber is listed.
 - **The server setting "Excluded magazines"** makes GreenMag leave a magazine alone, for magazines that hold no rounds
   to take out (flamethrower tanks, batteries): `flame, _battery`. Part of the class name is enough, but every class
   containing it is excluded, so use enough of the name. It is `flame` by default, which covers the flamethrower tanks

@@ -19,6 +19,8 @@ GVAR(animPlaying) = false;
 GVAR(dragWatch) = -1;
 GVAR(dragStart) = [];
 GVAR(dragDown) = false;
+// The row each list had selected while the button was last up, by list (fnc_watchDrag).
+GVAR(dragSelected) = [];
 
 // Whether the load key (CBA keybind gmr_handling_keyLoad) is down right now, read by fnc_tick.
 GVAR(keyHeld) = false;

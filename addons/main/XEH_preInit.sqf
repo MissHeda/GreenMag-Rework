@@ -31,7 +31,12 @@ GVAR(calibers) = ("true" configClasses (configFile >> "gmr_calibers")) apply {
     ]
 };
 
+// The ammunition settings as data (fnc_ammoSettings), worked out again after each change of them (fnc_ammoChanged).
+GVAR(ammoChange) = 0;
+GVAR(ammoData) = [-1, createHashMap, []];
+
 #include "initSettings.inc.sqf"
+#include "initAmmoSettings.inc.sqf"
 
 if (hasInterface) then {
     // No key by default: set one in the CBA controls, or run call gmr_main_fnc_scanMagazines in the debug console.

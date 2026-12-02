@@ -4,7 +4,9 @@
  * What this mod knows about a magazine class, worked out once on first use. gmr_disabled = 1 in its config or a match
  * in the server's "Excluded magazines" leaves it alone (no fuel tanks or batteries to unload). A magazine's own gmr_* config entries
  * win, and the server's rules (fnc_parseAmmoRules) over those; otherwise the caliber is looked for in its class name, then its ammo's, then its description, and whether it
- * is a belt follows from its name and size.
+ * is a belt follows from its name and size. A caliber the server turned off (GreenMag Rework - Ammunition) counts as none:
+ * the magazine then takes universal ammunition, or is left alone while that is off too and it takes no other caliber.
+ * The server's "also fits" adds the calibers it takes besides its own.
  *
  * Arguments:
  * 0: Magazine class <STRING>
@@ -21,7 +23,10 @@
 params [["_class", "", [""]]];
 
 private _key = toLowerANSI _class;
-private _known = GVAR(magazineCache) getOrDefault [_key, []];
+// The cache as it is now: if a setting starts it over meanwhile (the arsenal's count runs scheduled), what is worked out
+// here goes into the old one and is not taken for new.
+private _cache = GVAR(magazineCache);
+private _known = _cache getOrDefault [_key, []];
 
 if (_known isNotEqualTo []) exitWith {_known};
 
@@ -73,8 +78,36 @@ private _ruleBelt = -1;
 
 private _caliberAt = GVAR(calibers) findIf {(_x select 0) == _caliber};
 
-if (_caliberAt < 0) then {
+// As the config spells it: items and settings name it so, and in and hashmaps tell case apart.
+_caliber = if (_caliberAt < 0) then {""} else {(GVAR(calibers) select _caliberAt) select 0};
+
+(call FUNC(ammoSettings)) params ["", "_ammoStates", "_ammoAlso"];
+
+// Turned off by the server: as a magazine of no known caliber. Whether it is a belt is still told by its real caliber,
+// and whether that caliber has belts at all (below).
+private _named = _caliber;
+private _disabled = "";
+
+if (_caliber isNotEqualTo "" && {(_ammoStates getOrDefault [toLowerANSI _caliber, AMMO_ON]) == AMMO_OFF}) then {
+    _disabled = _caliber;
     _caliber = "";
+    _caliberAt = -1;
+};
+
+// Other calibers it takes as well (only those not turned off are in the list).
+private _accepts = [];
+
+{
+    _x params ["_id", "_parts", "_magazines"];
+
+    if (_id != _caliber && {_key in _magazines || {(_parts findIf {_x in _key}) >= 0}}) then {
+        _accepts pushBack _id;
+    };
+} forEach _ammoAlso;
+
+// Of a caliber turned off, with universal ammunition off too and no other caliber it takes: nothing can go in, left alone.
+if (_disabled isNotEqualTo "" && {!GVAR(universalAmmo)} && {_accepts isEqualTo []}) then {
+    _ok = false;
 };
 
 // The kind of round it really holds. Only the advanced system has its refills depend on it.
@@ -114,23 +147,29 @@ private _belt = switch (true) do {
         _key in GVAR(registeredBelts)
         || {_capacity >= 130}
         // No rifle of a full-power caliber holds 100 rounds: those are machine gun belts (RHS M240, PKM, M1919).
-        || {_capacity >= 100 && {_caliber in ["762x51", "762x54", "792x57", "762x63"]}}
+        || {_capacity >= 100 && {_named in ["762x51", "762x54", "792x57", "762x63"]}}
         || {((["belt", "_box", "pouch", "_saw"]) findIf {_x in _key}) >= 0}
     };
 };
 
-// Only a caliber with belts can be refilled from them; a magazine of another one takes loose rounds.
+// Only a caliber with belts can be refilled from them; a magazine of another one takes loose rounds. Its real caliber
+// tells, also when the server turned it off: such a belt then takes universal belts, or the belts of a caliber it takes
+// as well.
 private _beltType = "";
 
-if (_belt && {_caliber isNotEqualTo ""}) then {
+if (_belt && {_named isNotEqualTo ""}) then {
     {
-        if (isClass (configFile >> "CfgWeapons" >> format ["gmr_belt_%1_%2_1", _caliber, _x])) exitWith {
-            _beltType = format ["gmr_belt_%1_%2_", _caliber, _x];
+        if (isClass (configFile >> "CfgWeapons" >> format ["gmr_belt_%1_%2_1", _named, _x])) exitWith {
+            _beltType = format ["gmr_belt_%1_%2_", _named, _x];
         };
     } forEach [_variant, "basic"];
 
     if (_beltType isEqualTo "") then {
         _belt = false;
+    };
+
+    if (_disabled isNotEqualTo "") then {
+        _beltType = "";
     };
 };
 
@@ -163,7 +202,9 @@ _facts set [MAG_BELT_TYPE, _beltType];
 _facts set [MAG_NAME, getText (_config >> "displayName")];
 _facts set [MAG_PICTURE, getText (_config >> "picture")];
 _facts set [MAG_TYPE, _type];
+_facts set [MAG_ACCEPTS, _accepts];
+_facts set [MAG_DISABLED, _disabled];
 
-GVAR(magazineCache) set [_key, _facts];
+_cache set [_key, _facts];
 
 _facts

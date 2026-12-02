@@ -7,8 +7,9 @@ private _menu = LLSTRING(Topic_Menu);
 private _arsenal = LLSTRING(Topic_Arsenal);
 private _minigame = LLSTRING(Topic_Minigame);
 
-// What a magazine or belt counts as depends on these two, so what is known about magazines starts over.
-private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
+// What a magazine or belt counts as and which ammunition loads depend on some of these (beltsEnabled, advancedAmmo,
+// ammoRules, excludedMagazines, universalAmmo): their change scripts call fnc_ammoChanged, so what is known about
+// magazines starts over and ACE Arsenal counts its calibers again.
 
 // The most important one, above every topic: CBA puts the settings without a sub-category first.
 [
@@ -49,7 +50,7 @@ private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
 // Switches
 [
     QGVAR(beltsEnabled), "CHECKBOX", [LLSTRING(Setting_BeltsEnabled), LLSTRING(Setting_BeltsEnabled_Desc)],
-    [CBA_SETTINGS_SERVER, _rules], true, 1, _fnc_resetFacts
+    [CBA_SETTINGS_SERVER, _rules], true, 1, {call FUNC(ammoChanged)}
 ] call CBA_fnc_addSetting;
 
 [
@@ -74,20 +75,23 @@ private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
 
 [
     QGVAR(universalAmmo), "CHECKBOX", [LLSTRING(Setting_UniversalAmmo), LLSTRING(Setting_UniversalAmmo_Desc)],
-    [CBA_SETTINGS_SERVER, _rules], true, 1
+    [CBA_SETTINGS_SERVER, _rules], true, 1, {call FUNC(ammoChanged)}
 ] call CBA_fnc_addSetting;
 
 // Lists
 [
     QGVAR(advancedAmmo), "LIST", [LLSTRING(Setting_AmmoSystem), LLSTRING(Setting_AmmoSystem_Desc)],
     [CBA_SETTINGS_SERVER, _rules],
-    [[false, true], [LLSTRING(Setting_AmmoSystem_Simple), LLSTRING(Setting_AmmoSystem_Advanced)], 0], 1, _fnc_resetFacts
+    [[false, true], [LLSTRING(Setting_AmmoSystem_Simple), LLSTRING(Setting_AmmoSystem_Advanced)], 0], 1, {call FUNC(ammoChanged)}
 ] call CBA_fnc_addSetting;
 
 // Text boxes
 [
     QGVAR(ammoRules), "EDITBOX", [LLSTRING(Setting_AmmoRules), LLSTRING(Setting_AmmoRules_Desc)],
-    [CBA_SETTINGS_SERVER, _rules], "", 1, {call FUNC(parseAmmoRules)}
+    [CBA_SETTINGS_SERVER, _rules], "", 1, {
+        call FUNC(parseAmmoRules);
+        call FUNC(ammoChanged);
+    }
 ] call CBA_fnc_addSetting;
 
 // Magazines that hold no rounds to take out: flamethrower tanks, batteries, energy cells. "flame" by default, as
@@ -97,7 +101,7 @@ private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
     [CBA_SETTINGS_SERVER, _rules], "flame", 1, {
         params ["_value"];
         GVAR(excludedList) = ((_value splitString ",") apply {toLowerANSI trim _x}) select {_x isNotEqualTo ""};
-        GVAR(magazineCache) = createHashMap;
+        call FUNC(ammoChanged);
     }
 ] call CBA_fnc_addSetting;
 
@@ -178,11 +182,6 @@ private _fnc_resetFacts = {GVAR(magazineCache) = createHashMap};
 
 [
     QGVAR(arsenalPacks), "CHECKBOX", [LLSTRING(Setting_ArsenalPacks), LLSTRING(Setting_ArsenalPacks_Desc)],
-    [CBA_SETTINGS_SERVER, _arsenal], true, 1
-] call CBA_fnc_addSetting;
-
-[
-    QGVAR(arsenalUsedCalibers), "CHECKBOX", [LLSTRING(Setting_ArsenalUsedCalibers), LLSTRING(Setting_ArsenalUsedCalibers_Desc)],
     [CBA_SETTINGS_SERVER, _arsenal], true, 1
 ] call CBA_fnc_addSetting;
 

@@ -3,7 +3,8 @@
  * Author: Miss Heda
  * A belt of the same type dropped on a belt item joins it. Loose rounds, a pack, a stripper clip or a carton of clips: what fits (its own rounds, or
  * universal ones while universal ammunition is on) goes onto the belt, the same as "Refill belt" from the context menu.
- * The longer belt comes back into the container the belt lay in. Also called by other inventories (AIO).
+ * The longer belt comes back into the container the belt lay in. Like every drop it starts at once, without "Hold to
+ * load". Also called by other inventories (AIO).
  *
  * Arguments:
  * 0: Unit <OBJECT>
@@ -61,7 +62,7 @@ closeDialog 0;
     {
         params ["_unit", "_belt", "_round", "_from"];
 
-        [_unit, "refillBelt", _belt, [], _round, _from] call FUNC(start);
+        [_unit, "refillBelt", _belt, [], _round, _from, true] call FUNC(start);
     },
     [_unit, _belt, _round, _from]
 ] call CBA_fnc_execNextFrame;

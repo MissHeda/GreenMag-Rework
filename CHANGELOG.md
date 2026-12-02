@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0
+
+- Fixed: "Refill" in the menu and ACE did not count universal stripper clips, only universal loose rounds; both now count as one supply
+- Fixed: "Refill" took the magazine's own caliber even when the unit carried too little of it for its magazines and enough universal ammunition; it takes universal ammunition then
+- Fixed: "Refill" could pick a kind of round of the caliber that the magazines refuse and then stop; it now picks one they take. When only a sealed pack or a carton of clips is carried, it opens that, or with packs to be opened by hand says to open it first; when nothing is found it says why (no fitting ammunition, universal ammunition off, the ammunition turned off)
+- Fixed: dragging ammunition onto a magazine or belt waited for "Hold to load"; a drop now starts loading at once. "Hold to load" is for the menu and ACE only
+- Fixed: drag-and-drop worked out the dragged row from the mouse position, which could be off by a row; it is the list's own selection now, and a press just below the last row still drags it
+- Changed: a drop that does nothing says why, with the denied sound: onto no row, back onto its own row, onto something that is no magazine, onto magazines that are all full, or ammunition that is turned off. Every drop is logged to the RPT
+- Added: server settings per caliber in a category of their own, "GreenMag Rework - Ammunition": each caliber is Auto, On or Off. Off: its rounds, clips, packs and belts load nowhere and ACE Arsenal does not list them; its magazines count as of no known caliber and take universal ammunition (left alone while that is off too). Carried items of it can still be packed and unpacked
+- Added: "<caliber>: also fits" per caliber: weapon class names (all their magazines) or parts of magazine class names that take that ammunition as well, as they take universal ammunition, for example a 5.45 mm magazine that should also take 5.56 mm
+- Changed: "Ammunition in use" (`gmr_main_ammoMode`) replaces "Only ammunition in use" (`gmr_main_arsenalUsedCalibers`). Auto: ACE Arsenal lists a caliber on Auto while a magazine of the loaded mods takes it, as before, and one set to On always. "Only calibers set to On": all others are off. Server presets that name `gmr_main_arsenalUsedCalibers` no longer apply; to list everything, set the calibers to On
+- Changed: ACE Arsenal counts the calibers in use again when these settings, "Universal ammunition", "Ammo rules", "Excluded magazines", belts on or off or the ammunition system change, mid-mission too, a second after a change and once for several at a time; a count with the same settings is kept for the rest of the game session, so the next mission or the editor's preview does not count again
+- Fixed: ACE Arsenal listed ammunition no loaded mod uses (the Second World War calibers without a WW2 mod) until its background count was through, and a tab filled before that stayed so; the count now starts once the settings have their values and the open tab is filled again when it is through. Calibers that are off are hidden meanwhile too
+- Added: the magazine scan (`gmr_main_fnc_scanMagazines`) also writes to the RPT, per caliber in use, the first magazine that uses it and how it got that caliber (its config, the Ammo rules, "also fits" or a name part, which it names), to find magazines taken for a wrong caliber
+- Note: the BIS Arsenal and Zeus list items by their config alone, so these settings cannot hide ammunition there at runtime; without ACE every round, pack and clip of every caliber is listed
+
 ## 1.4.0
 
 - Added: ACE Arsenal has two ammunition tabs, as it has two for magazines: one for the ammunition the weapons the unit carries take (a single round as its icon), and below it the one for all ammunition; the "Fitting ammunition" view of the sort list is that first tab now (thanks Davidaf)

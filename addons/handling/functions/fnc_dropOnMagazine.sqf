@@ -4,8 +4,8 @@
  * Ammunition was dropped on a row of a list: if that row is a magazine of its caliber that takes this kind of round
  * (fnc_loadRule), loading starts; loose rounds, stripper clips and packs go into magazines, belts into belt magazines. The list
  * only says the magazine's class, so its rounds come from the cargo, by its place among the rows of that class; when
- * that one is full, the fullest one with room takes its place. The inventory closes and the same action as from the
- * ACE menu takes over: the hold action, or the progress bar when "Hold to load" is off.
+ * that one is full, the fullest one with room takes its place. The inventory closes and loading starts at once, without
+ * "Hold to load": the drop already was the choice. A drop that cannot load says why.
  *
  * Arguments:
  * 0: The list <CONTROL>
@@ -34,7 +34,11 @@ private _container = switch (ctrlIDC _list) do {
 
 // Rounds or clips dropped on a belt item go onto that belt.
 if (!isClass _config) exitWith {
-    if ((([_class] call EFUNC(main,itemInfo)) select ITEM_KIND) != "belt") exitWith {false};
+    if ((([_class] call EFUNC(main,itemInfo)) select ITEM_KIND) != "belt") exitWith {
+        hintSilent LLSTRING(Hint_DropOnMagazine);
+        PLAY_SOUND(denied);
+        false
+    };
 
     [_unit, _class, _item, _container] call FUNC(dropOnBelt)
 };
@@ -45,8 +49,19 @@ private _facts = [_item] call EFUNC(main,itemInfo);
 private _capacity = _magazine select MAG_CAPACITY;
 
 private _isBelt = (_facts select ITEM_KIND) == "belt";
+private _itemCaliber = _facts select ITEM_CALIBER;
+
+// Ammunition the server turned off loads nowhere, whatever it was dropped on.
+if (([_itemCaliber] call EFUNC(main,ammoState)) == AMMO_OFF) exitWith {
+    hintSilent ([LLSTRING(Hint_AmmoDisabled), LLSTRING(Hint_UniversalOff)] select (_itemCaliber == "universal"));
+    PLAY_SOUND(denied);
+    false
+};
+
+// Its own caliber, universal ammunition, or a caliber the server lets it take as well.
 private _fits = (_magazine select MAG_OK)
-    && {(_facts select ITEM_CALIBER) in [_magazine select MAG_CALIBER, ["", "universal"] select EGVAR(main,universalAmmo)]}
+    && {_itemCaliber isNotEqualTo ""}
+    && {_itemCaliber in ([_magazine select MAG_CALIBER, "universal"] + (_magazine select MAG_ACCEPTS))}
     && {_isBelt isEqualTo (_magazine select MAG_BELT)};
 
 if (!_fits) exitWith {
@@ -73,7 +88,11 @@ if (_amount >= _capacity) then {
     _amount = _open param [0, _capacity];
 };
 
+// Which magazine the drop took, for when it is not the one expected (the RPT).
+INFO_7("Drop %1 on %2, row %3: number %4 of its kind in the list, rounds in the container %5, takes the one with %6 of %7.",_item,_class,_row,_place,_rounds,_amount,_capacity);
+
 if (_amount >= _capacity) exitWith {
+    hintSilent LLSTRING(Hint_MagazinesFull);
     PLAY_SOUND(denied);
     false
 };
@@ -124,7 +143,7 @@ closeDialog 0;
     {
         params ["_unit", "_class", "_amount", "_ammunition", "_from"];
 
-        [_unit, "fill", _class, [_amount], _ammunition, _from] call FUNC(start);
+        [_unit, "fill", _class, [_amount], _ammunition, _from, true] call FUNC(start);
     },
     [_unit, _class, _amount, _ammunition, _from]
 ] call CBA_fnc_execNextFrame;

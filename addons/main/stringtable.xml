@@ -19,6 +19,36 @@
         <Key ID="STR_gmr_main_Setting_AllowPacking_Desc">
             <English>Loose rounds can be put back\ninto packs of 10 to 60.</English>
         </Key>
+        <Key ID="STR_gmr_main_Setting_Ammo_Auto">
+            <English>Auto</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_Ammo_Desc">
+            <English>Auto: can be loaded. ACE Arsenal lists it\nonly if a magazine of the loaded mods\ntakes it. In the mode "Only calibers\nset to On", Auto counts as Off.\n\nOn: can be loaded, always listed.\n\nOff: cannot be loaded and is not listed.\nIts magazines count as of no known\ncaliber: they load and unload universal\nammunition and what "also fits" them.\nWith universal ammunition off and\nnothing in "also fits", they are left\nalone.</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_Ammo_Off">
+            <English>Off</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_Ammo_On">
+            <English>On</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_AmmoAlso">
+            <English>%1: also fits</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_AmmoAlso_Desc">
+            <English>Other magazines that take this ammunition\nas well, as they take universal ammunition.\n\nSeparated by commas, upper or lower case:\na weapon's class name (all its magazines)\nor part of a magazine's class name.\n\narifle_MX_F, CUP_30Rnd_545x39\n\nIgnored while the caliber is off.</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_AmmoMode">
+            <English>Ammunition in use</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_AmmoMode_Auto">
+            <English>Auto: ammunition used by loaded magazines, plus calibers set to On</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_AmmoMode_Desc">
+            <English>Auto: every caliber not set to Off can be\nloaded. ACE Arsenal lists a caliber on Auto\nonly if a magazine of the loaded mods\ntakes it, one set to On always.\n\nOnly calibers set to On: all others can\nneither be loaded nor are they listed.\n\nUniversal ammunition has its own setting\n(Rules). The BIS Arsenal and Zeus\nalways list every item.</English>
+        </Key>
+        <Key ID="STR_gmr_main_Setting_AmmoMode_OnOnly">
+            <English>Only calibers set to On</English>
+        </Key>
         <Key ID="STR_gmr_main_Setting_AmmoRules">
             <English>Ammo rules</English>
         </Key>
@@ -123,7 +153,7 @@ rhsusf_100Rnd_762x51: 762x51: belt</English>
             <English>Hold to load</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_HoldToLoad_Desc">
-            <English>On: hold the action key for as long\nas it takes, letting go stops it.\n\nOff: it starts at once and runs by\nitself, Esc stops it.\n\nThe rounds moved stay moved.</English>
+            <English>For the menu and ACE.\nOn: hold the action key for as long\nas it takes, letting go stops it.\n\nOff: it starts at once and runs by\nitself, Esc stops it.\n\nDrag-and-drop always starts at once.\nThe rounds moved stay moved.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_KeepEmpties">
             <English>Keep empty magazines</English>
@@ -301,12 +331,6 @@ rhsusf_100Rnd_762x51: 762x51: belt</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_GameMustHit_Yes">
             <English>Nothing, it has to be hit</English>
-        </Key>
-        <Key ID="STR_gmr_main_Setting_ArsenalUsedCalibers">
-            <English>Only ammunition in use</English>
-        </Key>
-        <Key ID="STR_gmr_main_Setting_ArsenalUsedCalibers_Desc">
-            <English>Lists only ammunition that a magazine\nof the loaded mods takes: its caliber,\nits kind like tracer or subsonic,\nand rounds or belts.\n\nUniversal ammunition always stays.</English>
         </Key>
         <Key ID="STR_gmr_main_Key_Scan">
             <English>Scan magazines of other mods</English>
