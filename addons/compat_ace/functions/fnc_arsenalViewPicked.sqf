@@ -31,14 +31,6 @@ if (_view == GVAR(arsenalView)) exitWith {};
 
 GVAR(arsenalView) = _view;
 
-[{
-    params ["_display", "_button"];
-
-    if (isNull _display) exitWith {};
-
-    GVAR(viewsBusy) = true;
-    [_display, _display displayCtrl _button, false] call ace_arsenal_fnc_fillRightPanel;
-    GVAR(viewsBusy) = false;
-}, [_display, _button]] call FUNC(nextFrame);
+[FUNC(arsenalRefill), [_display]] call FUNC(nextFrame);
 
 nil

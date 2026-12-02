@@ -23,8 +23,9 @@ private _list = _display displayCtrl ARSENAL_ITEM_LIST;
 
 if (isNull _list) exitWith {};
 
-// In the editor no mission's start has set the count off.
-call FUNC(countCalibers);
+// In the editor no mission's start has set the count off, and after a change of settings it may not have started yet.
+// A count kept from before with the same settings is taken at once.
+[true] call FUNC(countCalibers);
 
 private _hidden = [];
 
@@ -36,7 +37,8 @@ private _hidden = [];
     };
 } forEach [[EGVAR(main,arsenalBelts), "belt"], [EGVAR(main,arsenalPacks), "pack"], [EGVAR(main,arsenalRounds), "round"]];
 
-// Until the background count (fnc_countCalibers) is through, nothing on Auto is hidden for it.
+// Until the background count (fnc_countCalibers) is through, nothing on Auto is hidden for it; calibers that are off
+// (all but those on On in "Only calibers set to On") are. The tab is filled again once the count is through.
 private _counted = !isNil QGVAR(usedCalibers);
 
 for "_row" from ((lnbSize _list) select 0) - 1 to 0 step -1 do {

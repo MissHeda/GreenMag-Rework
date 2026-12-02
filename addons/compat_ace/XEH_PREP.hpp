@@ -2,6 +2,7 @@ PREP(arrangeArsenal);
 PREP(arsenalFilter);
 PREP(arsenalFits);
 PREP(arsenalHighlight);
+PREP(arsenalRefill);
 PREP(arsenalViewPicked);
 PREP(arsenalViews);
 PREP(countCalibers);

@@ -23,4 +23,9 @@ params [["_classes", [], [[]]]];
     GVAR(magazineCache) deleteAt toLowerANSI _x;
 } forEach _classes;
 
+// A belt takes other ammunition than a magazine of loose rounds: ACE Arsenal counts its calibers again.
+if (_classes isNotEqualTo []) then {
+    [QGVAR(ammoChanged), []] call CBA_fnc_localEvent;
+};
+
 nil
