@@ -72,10 +72,13 @@ if (_keptKey isEqualTo _key) exitWith {
         if (_facts select MAG_OK) then {
             private _kind = ["round", "belt"] select (_facts select MAG_BELT);
 
-            // Basic ammunition fills any magazine of its caliber, so it is there as soon as one of its kinds is.
-            {
-                _used set [format ["%1:%2:%3", _kind, _facts select MAG_CALIBER, _x], true];
-            } forEach ["basic", _facts select MAG_TYPE];
+            // Basic ammunition fills any magazine of its caliber, so it is there as soon as one of its kinds is. A magazine
+            // of no known caliber (or of one turned off) has no ammunition of its own to count.
+            if ((_facts select MAG_CALIBER) isNotEqualTo "") then {
+                {
+                    _used set [format ["%1:%2:%3", _kind, _facts select MAG_CALIBER, _x], true];
+                } forEach ["basic", _facts select MAG_TYPE];
+            };
 
             // Any kind of a caliber taken as well fits, as universal ammunition does.
             {

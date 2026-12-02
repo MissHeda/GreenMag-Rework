@@ -17,7 +17,7 @@
  * Public: No
  */
 
-params [["_display", GVAR(arsenalDisplay), [displayNull]]];
+params [["_display", uiNamespace getVariable [QGVAR(arsenalDisplay), displayNull], [displayNull]]];
 
 // A display that has been closed is null.
 if (isNull _display) exitWith {};

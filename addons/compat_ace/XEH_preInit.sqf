@@ -14,8 +14,9 @@ GVAR(countChange) = 0;
 // The settings have their values (CBA_settingsInitialized), and a new count waits for further changes to settle.
 GVAR(settingsReady) = false;
 GVAR(countPending) = false;
-// The display an ammunition tab was last filled in, to fill it again once a count is through (fnc_arsenalRefill).
-GVAR(arsenalDisplay) = displayNull;
+// The display an ammunition tab was last filled in, to fill it again once a count is through (fnc_arsenalRefill). Kept
+// in uiNamespace: a display cannot be saved with the mission.
+uiNamespace setVariable [QGVAR(arsenalDisplay), displayNull];
 
 // Which ammunition loads changed (here or by the server mid-mission): the count starts over, and a count still running
 // is thrown away. CBA raises this for each of those settings as the mission starts, so until they all have their values
@@ -86,7 +87,7 @@ if (hasInterface) then {
 
         if !(_button in [TAB_FITTING, TAB_ALL]) exitWith {};
 
-        GVAR(arsenalDisplay) = _display;
+        uiNamespace setVariable [QGVAR(arsenalDisplay), _display];
 
         [_display] call FUNC(arsenalFilter);
         [_display, _button == TAB_FITTING] call FUNC(arsenalViews);
