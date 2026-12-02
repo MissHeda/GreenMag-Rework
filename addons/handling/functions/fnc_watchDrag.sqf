@@ -55,11 +55,14 @@ if (_down && {_changed}) exitWith {
 };
 
 // The row the list selected on the click is the dragged one. A click below the last row may leave an older row
-// selected, so a press the position puts past the end drags nothing.
+// selected, so a press the position puts well past the end drags nothing.
 private _fnc_resolve = {
     private _row = lbCurSel _startList;
+    private _size = lbSize _startList;
 
-    if (_row < 0 || {_startByPosition >= lbSize _startList}) exitWith {
+    if (_row < 0 || {_startByPosition >= _size + DRAG_PAST_END}) exitWith {
+        // A press on a list that drags nothing, for when a drag does nothing (the RPT).
+        INFO_3("Drag start ignored: selected row %1, row by position %2 of %3.",_row,_startByPosition,_size);
         GVAR(dragStart) = [];
     };
 
@@ -111,9 +114,10 @@ private _idc = ctrlIDC _list;
 // Where the drag went, for when a drop does not do what it should (the RPT).
 INFO_6("Drag in list %1: from row %2 (by position %3) to row %4 (by position %5) of %6.",_idc,_startRow,_startByPosition,_row,_byPosition,_size);
 
-// Back on its own row: only a drag that went a whole row away says so; within the row it was a slipped click.
+// Back on its own row: a drag that went half a row up or down meant another one, which the position missed; less was
+// a slipped click.
 if (_row == _startRow) exitWith {
-    if (abs ((_mouse select 1) - (_startMouse select 1)) >= INVENTORY_ROW_HEIGHT) then {
+    if (abs ((_mouse select 1) - (_startMouse select 1)) >= DRAG_ROW_MOVE * INVENTORY_ROW_HEIGHT) then {
         hintSilent LLSTRING(Hint_DropOnMagazine);
         PLAY_SOUND(denied);
     };

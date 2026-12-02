@@ -31,6 +31,14 @@
 // A press that moves the cursor less than this share of a row is a click, not a drag (fnc_watchDrag).
 #define DRAG_MIN_MOVE 0.25
 
+// Dropped back on its own row after moving this share of a row up or down, the drag meant another row; the rows may
+// be drawn shorter than the position assumes (fnc_watchDrag).
+#define DRAG_ROW_MOVE 0.5
+
+// A press the position puts this many rows past the last one was on the empty space below the rows, where the list
+// keeps whatever row was selected before (fnc_watchDrag). Some room for rows drawn taller than the position assumes.
+#define DRAG_PAST_END 2
+
 // The display while loading (fnc_uiCreate): place and size in screen units, its colours, and the most segments in its strip.
 #define UI_WIDTH 0.46
 #define UI_PAD 0.014
