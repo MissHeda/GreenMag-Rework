@@ -20,11 +20,13 @@ params [["_classes", [], [[]]]];
 
 {
     GVAR(registeredBelts) set [toLowerANSI _x, true];
-    GVAR(magazineCache) deleteAt toLowerANSI _x;
 } forEach _classes;
 
-// A belt takes other ammunition than a magazine of loose rounds: ACE Arsenal counts its calibers again.
+// A belt takes other ammunition than a magazine of loose rounds: what is known about magazines starts over and ACE
+// Arsenal counts its calibers again. A new cache rather than taking these classes out of the old one: the arsenal's count
+// runs scheduled, and a magazineInfo it paused halfway through one of them would otherwise put the old facts back.
 if (_classes isNotEqualTo []) then {
+    GVAR(magazineCache) = createHashMap;
     [QGVAR(ammoChanged), []] call CBA_fnc_localEvent;
 };
 

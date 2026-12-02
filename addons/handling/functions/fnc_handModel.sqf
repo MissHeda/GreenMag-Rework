@@ -46,7 +46,8 @@ private _ownLower = toLowerANSI _own;
 
 if (_own isNotEqualTo "" && {!("mag_univ" in _ownLower)} && {!("dummy" in _ownLower)} && {!("ammo\mag_" in _ownLower)}) exitWith {_own};
 
-private _caliber = _facts select MAG_CALIBER;
+// Its real caliber, also when the server turned that off: the look follows the weapon, not what may go in.
+private _caliber = [_facts select MAG_CALIBER, _facts select MAG_DISABLED] select ((_facts select MAG_DISABLED) isNotEqualTo "");
 
 if (_facts select MAG_BELT) exitWith {QPATHTOF(data\mag_box.p3d)};
 
