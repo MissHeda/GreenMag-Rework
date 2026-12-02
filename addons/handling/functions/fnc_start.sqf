@@ -2,7 +2,7 @@
 /*
  * Author: Miss Heda
  * Sets up loading or unloading and shows it (fnc_uiCreate). With "Hold to load" it waits for the key to be held, and leaves
- * on its own if nobody does; otherwise, and in the minigame, it starts at once. One clock runs it all (fnc_tick). Nothing in
+ * on its own if nobody does; otherwise, in the minigame and after a drag-and-drop, it starts at once. One clock runs it all (fnc_tick). Nothing in
  * the inventory changes before the end (fnc_finish), except a sealed pack the menus open when it is all there is to
  * refill from (fnc_ammoSource).
  *
@@ -16,6 +16,8 @@
  * 5: Where the rounds come from: "loose" (rounds dragged onto the magazine), "clips" (a clip or carton of clips dragged
  *    onto it) or "auto" (the menus: whole clips when the speedloader takes them, else loose rounds and then clips)
  *    (optional, default: "auto") <STRING>
+ * 6: Started by dropping ammunition in the inventory: runs at once, "Hold to load" is for the menus
+ *    (optional, default: false) <BOOL>
  *
  * Return Value:
  * Whether it started <BOOL>
@@ -28,7 +30,7 @@
 
 params [
     ["_unit", objNull, [objNull]], ["_kind", "fill", [""]], ["_class", "", [""]], ["_amounts", [], [[]]], ["_ammunition", "", [""]],
-    ["_from", "auto", [""]]
+    ["_from", "auto", [""]], ["_dropped", false, [false]]
 ];
 
 if (!EGVAR(main,enabled) || {!alive _unit}) exitWith {false};
@@ -329,7 +331,7 @@ GVAR(op) = createHashMapFromArray [
     ["seen", CBA_missionTime],
     ["started", -1],
     ["last", CBA_missionTime],
-    ["hold", EGVAR(main,holdToLoad) && {!_game}],
+    ["hold", EGVAR(main,holdToLoad) && {!_game} && {!_dropped}],
     ["pressed", false],
     ["game", _game],
     ["mustHit", EGVAR(main,gameMustHit)],

@@ -123,7 +123,7 @@ rhsusf_100Rnd_762x51: 762x51: belt</English>
             <English>Hold to load</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_HoldToLoad_Desc">
-            <English>On: hold the action key for as long\nas it takes, letting go stops it.\n\nOff: it starts at once and runs by\nitself, Esc stops it.\n\nThe rounds moved stay moved.</English>
+            <English>For the menu and ACE.\nOn: hold the action key for as long\nas it takes, letting go stops it.\n\nOff: it starts at once and runs by\nitself, Esc stops it.\n\nDrag-and-drop always starts at once.\nThe rounds moved stay moved.</English>
         </Key>
         <Key ID="STR_gmr_main_Setting_KeepEmpties">
             <English>Keep empty magazines</English>

@@ -37,6 +37,12 @@
         <Key ID="STR_gmr_handling_Hint_WrongAmmo">
             <English>This ammunition does not fit that magazine.</English>
         </Key>
+        <Key ID="STR_gmr_handling_Hint_DropOnMagazine">
+            <English>Drop the ammunition onto a magazine or a belt.</English>
+        </Key>
+        <Key ID="STR_gmr_handling_Hint_MagazinesFull">
+            <English>These magazines are already full.</English>
+        </Key>
         <Key ID="STR_gmr_handling_Hint_WrongKind">
             <English>With rounds still inside, only the same kind of round fits.</English>
         </Key>

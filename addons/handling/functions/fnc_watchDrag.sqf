@@ -1,8 +1,12 @@
 #include "..\script_component.hpp"
 /*
  * Author: Miss Heda
- * Every frame while the inventory is open: notes the ammunition under the mouse when the left button goes down, and
- * when it comes up over another row of the same list, hands it to fnc_dropOnMagazine.
+ * Every frame while the inventory is open: notes the ammunition the left button goes down on, and when it comes up over
+ * another row of the same list, hands it to fnc_dropOnMagazine. The dragged row is the one the list itself selects on
+ * the click, read a frame later so the list has done it. The row dropped on comes from the cursor's position
+ * (fnc_listRowAt), shifted by as many rows as the position was off on the click, so a list drawn a little differently
+ * from the vanilla one still hits the right row near where the drag began. A drag that cannot load says so; a plain
+ * click, and a drop on another list (the game moves the item there) or outside the lists, stay quiet.
  *
  * Arguments:
  * Per-frame handler arguments, unused
@@ -26,30 +30,99 @@ if (isNull _display) exitWith {
 if (!EGVAR(main,dragToLoad) || {!EGVAR(main,enabled)}) exitWith {};
 
 private _down = inputMouse 0 > 0;
-
-if (_down isEqualTo GVAR(dragDown)) exitWith {};
+private _changed = _down isNotEqualTo GVAR(dragDown);
 
 GVAR(dragDown) = _down;
 
-([_display, getMousePosition] call FUNC(listRowAt)) params ["_list", "_row"];
+GVAR(dragStart) params [
+    ["_startList", controlNull], ["_startByPosition", -1], ["_startMouse", [0, 0]], ["_downFrame", -1], ["_startRow", -1],
+    ["_item", ""]
+];
 
-if (_down) exitWith {
+// The button stays as it was, and what is dragged is known already, or nothing is.
+if (!_changed && {!_down || {isNull _startList} || {_startRow >= 0}}) exitWith {};
+
+if (_down && {_changed}) exitWith {
     GVAR(dragStart) = [];
 
-    if (_row >= 0) then {
-        private _class = _list lbData _row;
+    private _mouse = getMousePosition;
 
-        if (toLowerANSI _class find "gmr_" == 0 && {(([_class] call EFUNC(main,itemInfo)) select ITEM_KIND) in ["round", "clip", "pack", "belt"]}) then {
-            GVAR(dragStart) = [_list, _row, _class];
-        };
+    ([_display, _mouse] call FUNC(listRowAt)) params ["_list", "", "_byPosition"];
+
+    if (!isNull _list) then {
+        GVAR(dragStart) = [_list, _byPosition, _mouse, diag_frameNo, -1, ""];
     };
 };
 
-GVAR(dragStart) params [["_startList", controlNull], ["_startRow", -1], ["_item", ""]];
+// The row the list selected on the click is the dragged one. A click below the last row may leave an older row
+// selected, so a press the position puts past the end drags nothing.
+private _fnc_resolve = {
+    private _row = lbCurSel _startList;
+
+    if (_row < 0 || {_startByPosition >= lbSize _startList}) exitWith {
+        GVAR(dragStart) = [];
+    };
+
+    private _class = _startList lbData _row;
+
+    if (toLowerANSI _class find "gmr_" != 0 || {!((([_class] call EFUNC(main,itemInfo)) select ITEM_KIND) in ["round", "clip", "pack", "belt"])}) exitWith {
+        GVAR(dragStart) = [];
+    };
+
+    _startRow = _row;
+    _item = _class;
+    GVAR(dragStart) set [4, _row];
+    GVAR(dragStart) set [5, _class];
+};
+
+// Still held: a frame after the click, the list has selected its row.
+if (_down) exitWith {
+    if (diag_frameNo > _downFrame) then {
+        call _fnc_resolve;
+    };
+};
+
+// Let go.
+if (isNull _startList) exitWith {};
+
+if (_startRow < 0) then {
+    call _fnc_resolve;
+};
 
 GVAR(dragStart) = [];
 
-if (_item isEqualTo "" || {_row < 0} || {_list isNotEqualTo _startList} || {_row == _startRow}) exitWith {};
+if (_item isEqualTo "") exitWith {};
+
+private _mouse = getMousePosition;
+
+([_display, _mouse] call FUNC(listRowAt)) params ["_list", "", "_byPosition"];
+
+// Over another list or none: the game moves the item itself, or nothing happens.
+if (_list isNotEqualTo _startList) exitWith {};
+
+// A click, not a drag.
+if (_mouse distance2D _startMouse < DRAG_MIN_MOVE * INVENTORY_ROW_HEIGHT) exitWith {};
+
+// The row by position, off by as many rows as the click was.
+private _row = _byPosition + _startRow - _startByPosition;
+private _size = lbSize _list;
+private _idc = ctrlIDC _list;
+
+// Where the drag went, for when a drop does not do what it should (the RPT).
+INFO_6("Drag in list %1: from row %2 (by position %3) to row %4 (by position %5) of %6.",_idc,_startRow,_startByPosition,_row,_byPosition,_size);
+
+// Back on its own row: only a drag that went a whole row away says so; within the row it was a slipped click.
+if (_row == _startRow) exitWith {
+    if (abs ((_mouse select 1) - (_startMouse select 1)) >= INVENTORY_ROW_HEIGHT) then {
+        hintSilent LLSTRING(Hint_DropOnMagazine);
+        PLAY_SOUND(denied);
+    };
+};
+
+if (_row < 0 || {_row >= _size}) exitWith {
+    hintSilent LLSTRING(Hint_DropOnMagazine);
+    PLAY_SOUND(denied);
+};
 
 [_list, _row, _item] call FUNC(dropOnMagazine);
 

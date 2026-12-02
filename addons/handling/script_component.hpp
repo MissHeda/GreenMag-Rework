@@ -23,6 +23,14 @@
 #define IDC_LIST_VEST 638
 #define IDC_LIST_BACKPACK 619
 
+// The height of a row in those lists, as the vanilla inventory sets it. It is not read from the display's config: the
+// value there could not be checked here, other mods replace the inventory, and the list's own row under the cursor
+// when the button goes down corrects the drop row instead (fnc_watchDrag).
+#define INVENTORY_ROW_HEIGHT (2 * ((((safeZoneW / safeZoneH) min 1.2) / 1.2) / 25))
+
+// A press that moves the cursor less than this share of a row is a click, not a drag (fnc_watchDrag).
+#define DRAG_MIN_MOVE 0.25
+
 // The display while loading (fnc_uiCreate): place and size in screen units, its colours, and the most segments in its strip.
 #define UI_WIDTH 0.46
 #define UI_PAD 0.014
