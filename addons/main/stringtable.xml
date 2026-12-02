@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="gmr">
     <Package name="main">
-        <Key ID="STR_gmr_main_Category_Ammo">
-            <English>GreenMag Rework - Ammunition</English>
-            <German>GreenMag Rework - Munition</German>
-        </Key>
         <Key ID="STR_gmr_main_Eden_BeltTime">
             <English>Belt time multiplier</English>
         </Key>

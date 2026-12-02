@@ -16,8 +16,8 @@
 // The settings' categories in CBA's Addon Options.
 #define CBA_SETTINGS_SERVER "GreenMag Rework - Server"
 #define CBA_SETTINGS_CLIENT "GreenMag Rework - Client"
-// One setting per caliber, in a category of its own: localized, like the calibers' names in it.
-#define CBA_SETTINGS_AMMO LELSTRING(main,Category_Ammo)
+// One setting per caliber, in a category of its own.
+#define CBA_SETTINGS_AMMO "GreenMag Rework - Ammunition"
 
 // Raised on the local machine after this mod changed a unit's magazines, so the reload guard's picture stays right.
 #define EVENT_CHANGED "gmr_main_changed"
