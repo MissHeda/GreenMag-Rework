@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Fixed: loading, unloading and packing went on after the weapon was drawn again, so you could shoot and keep repacking; drawing it (or the binoculars) now ends it, and the rounds that clicked so far stay in (thanks ReeseyD)
+
 ## 1.5.0
 
 - Fixed: "Refill" in the menu and ACE did not count universal stripper clips, only universal loose rounds; both now count as one supply

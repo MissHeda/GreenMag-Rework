@@ -358,6 +358,8 @@ GVAR(op) = createHashMapFromArray [
     ["last", CBA_missionTime],
     ["hold", EGVAR(main,holdToLoad) && {!_game} && {!_dropped}],
     ["pressed", false],
+    ["weaponAway", false],
+    ["drawn", false],
     ["game", _game],
     ["mustHit", EGVAR(main,gameMustHit)],
     ["beat", _beat],

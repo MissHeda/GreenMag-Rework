@@ -51,6 +51,22 @@ if ((GVAR(op) get "hold") && {!_pressed}) exitWith {
     [false] call FUNC(finish);
 };
 
+// On foot the weapon goes away when it begins (fnc_begin). Drawn again, the hands are no longer free: it ends, and what
+// clicked so far stays in. Only counted once the weapon was away, putting it there takes a moment.
+if (isNull objectParent (GVAR(op) get "unit")) then {
+    if (currentWeapon (GVAR(op) get "unit") isEqualTo "") then {
+        GVAR(op) set ["weaponAway", true];
+    } else {
+        if (GVAR(op) get "weaponAway") then {
+            GVAR(op) set ["drawn", true];
+        };
+    };
+};
+
+if (GVAR(op) get "drawn") exitWith {
+    [false] call FUNC(finish);
+};
+
 private _step = _now - (GVAR(op) get "last");
 
 GVAR(op) set ["last", _now];
